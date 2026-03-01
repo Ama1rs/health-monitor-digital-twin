@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vitalis | Digital Twin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root { --bg: #050505; --accent: #00ffcc; }
+        body { margin: 0; background-color: var(--bg); color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        
+        /* 3D Container */
+        #viewport { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; }
+        
+        /* Layout Sections */
+        section { height: 100vh; position: relative; z-index: 2; display: flex; align-items: center; padding: 0 10%; pointer-events: none; }
+        .content-right { margin-left: auto; max-width: 400px; text-align: right; }
+        .content-left { max-width: 400px; }
+
+        h2 { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent); letter-spacing: 3px; }
+        h1 { font-size: 3rem; font-weight: 300; margin: 0.5rem 0; }
+        p { color: #888; line-height: 1.6; }
+
+        /* UI Overlays */
+        #serial-btn { position: fixed; top: 30px; left: 30px; z-index: 100; pointer-events: auto; 
+            background: transparent; border: 1px solid #333; color: white; padding: 10px 20px; 
+            font-family: 'JetBrains Mono'; cursor: pointer; transition: 0.3s; }
+        #serial-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .live-status { position: fixed; bottom: 30px; left: 30px; z-index: 10; font-family: 'JetBrains Mono'; font-size: 12px; color: #444; }
+        .value { color: white; font-size: 18px; display: block; }
+    </style>
+</head>
+<body>
+
+    <button id="serial-btn">INITIATE_LINK</button>
+    <div class="live-status">
+        O2_SATURATION <span id="o2-val" class="value">-- %</span><br>
+        BLOOD_PRESSURE <span id="bp-val" class="value">-- mmHg</span>
+    </div>
+
+    <div id="viewport"></div>
+
+    <section id="hero">
+        <div class="content-left">
+            <h2>01. ASSEMBLY</h2>
+            <h1>The Core.</h1>
+            <p>Direct biometric mirroring via high-speed serial link. Synchronizing physical state to virtual architecture.</p>
+        </div>
+    </section>
+
+    <section id="explode-1">
+        <div class="content-right">
+            <h2>02. DISSECTION</h2>
+            <h1>Optic Array.</h1>
+            <p>The MAX30102 sensor layer. Monitoring oxygen saturation through pulse oximetry and infrared analysis.</p>
+        </div>
+    </section>
+
+    <section id="explode-2">
+        <div class="content-left">
+            <h2>03. LOGIC</h2>
+            <h1>Processing Unit.</h1>
+            <p>The ESP32 brain. Converting analog pressure variances into calibrated mmHg readings in real-time.</p>
+        </div>
+    </section>
+
+    <section id="final">
+        <div class="content-right">
+            <h2>04. COMPLETE EXPLOSION</h2>
+            <h1>Full Insight.</h1>
+            <p>Detailed view of the internal topology. The twin is now fully operational and synced.</p>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- 1. THREE.JS SCENE SETUP ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('viewport').appendChild(renderer.domElement);
+
+        // Lights
+        const ambient = new THREE.AmbientLight(0xffffff, 0.2);
+        scene.add(ambient);
+        const pointLight = new THREE.PointLight(0x00ffcc, 2, 50);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        // Starfield Background
+        const starGeo = new THREE.BufferGeometry();
+        const starCoords = [];
+        for(let i=0; i<3000; i++) {
+            starCoords.push((Math.random()-0.5)*100, (Math.random()-0.5)*100, (Math.random()-0.5)*100);
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starCoords, 3));
+        const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({color: 0x444444, size: 0.05}));
+        scene.add(stars);
+
+        // --- 2. THE DEVICE MODEL (Placeholder Layers) ---
+        const deviceGroup = new THREE.Group();
+        
+        const matCasing = new THREE.MeshStandardMaterial({color: 0x222222, metalness: 0.8, roughness: 0.2});
+        const matCore = new THREE.MeshStandardMaterial({color: 0x00ffcc, emissive: 0x00ffcc, emissiveIntensity: 0.5});
+
+        const topShell = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 1.2), matCasing);
+        const midSensor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 1), matCore);
+        const bottomShell = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 1.2), matCasing);
+
+        deviceGroup.add(topShell, midSensor, bottomShell);
+        scene.add(deviceGroup);
+        camera.position.set(4, 2, 6);
+        camera.lookAt(0,0,0);
+
+        // --- 3. SCROLL ANIMATION TIMELINE ---
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1,
+            }
+        });
+
+        // The Animation Sequence
+        tl.to(deviceGroup.rotation, { y: Math.PI * 2 }, 0)
+          .to(topShell.position, { y: 2.5 }, 0.2)    // Part 1 explodes up
+          .to(bottomShell.position, { y: -2.5 }, 0.4) // Part 2 explodes down
+          .to(camera.position, { z: 10, x: 0, y: 0 }, 0.5) // Camera pulls back
+          .to(midSensor.rotation, { x: Math.PI }, 0.6); // Flip sensor for inspection
+
+        // --- 4. REAL-TIME SERIAL LINK (The Mirror) ---
+        document.getElementById('serial-btn').addEventListener('click', async () => {
+            try {
+                const port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 115200 });
+                const reader = port.readable.getReader();
+                
+                while (true) {
+                    const { value, done } = await reader.read();
+                    const text = new TextDecoder().decode(value);
+                    try {
+                        const data = JSON.parse(text);
+                        document.getElementById('o2-val').innerText = data.o2 + " %";
+                        document.getElementById('bp-val').innerText = data.bp + " mmHg";
+                        
+                        // Heartbeat mirroring: Emissive pulse based on data
+                        gsap.to(matCore, {
+                            emissiveIntensity: 2,
+                            duration: 0.1,
+                            yoyo: true,
+                            repeat: 1
+                        });
+                    } catch(e) {}
+                }
+            } catch (err) { console.error("Serial connection failed", err); }
+        });
+
+        // Render Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            stars.rotation.y += 0.0003;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

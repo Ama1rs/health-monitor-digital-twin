@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PHS | Biometric Digital Twin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+    <!-- Registration Marks (Corner Brackets) -->
+    <div class="reg-mark top-left"></div>
+    <div class="reg-mark top-right"></div>
+    <div class="reg-mark bottom-left"></div>
+    <div class="reg-mark bottom-right"></div>
+
+    <!-- Loading Indicator -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">INITIALIZING SYSTEM</p>
+    </div>
+
+    <!-- Error Message Display -->
+    <div class="error-message" id="error-message"></div>
+
+    <!-- 3D Canvas -->
+    <canvas id="webgl"></canvas>
+
+    <!-- Main Layout Container -->
+    <div class="layout-container">
+        <!-- Left Panel: Data Sheets -->
+        <aside class="data-panel">
+            <!-- Header -->
+            <header class="main-header">
+                <h1>PHYSIOLOGICAL DIGITAL TWIN</h1>
+                <p class="subtitle">ARRAY ID: ALPHA-01 | CORE SENSOR ARTIFACT</p>
+            </header>
+
+            <!-- Real-Time Vitals -->
+            <section class="panel vitals-panel">
+                <h2 class="panel-title">TELEMETRY STREAM: BIOMETRIC DATA</h2>
+                <div class="vitals-grid">
+                    <div class="vital-item">
+                        <span class="vital-label">SpO2 SATURATION:</span>
+                        <div class="vital-value-row">
+                            <span class="vital-value" id="o2-val">--</span>
+                            <span class="vital-unit">%</span>
+                            <span class="vital-status" id="o2-status">(PENDING)</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Device Specifications & System Metrics Row -->
+            <div class="panels-row">
+                <section class="panel specs-panel">
+                    <h2 class="panel-title">HARDWARE STATE</h2>
+                    <div class="spec-list">
+                        <div class="spec-row">
+                            <span class="spec-label">FREE HEAP:</span>
+                            <span class="spec-value" id="heap-val">-- KB</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">CPU CLOCK:</span>
+                            <span class="spec-value" id="cpu-val">-- MHz</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">CHIP TEMP:</span>
+                            <span class="spec-value" id="temp-val">N/A</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">WIFI RSSI:</span>
+                            <span class="spec-value" id="hall-val">-- dBm</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">VOLTAGE:</span>
+                            <span class="spec-value" id="volt-val">--V</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel metrics-panel">
+                    <h2 class="panel-title">TRANSMISSION HEALTH</h2>
+                    <div class="spec-list">
+                        <div class="spec-row">
+                            <span class="spec-label">PACKET FREQ:</span>
+                            <span class="spec-value highlight" id="freq-val">-- Hz</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">DATA LATENCY:</span>
+                            <span class="spec-value" id="latency-val">&lt;1ms (USB)</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">UPTIME:</span>
+                            <span class="spec-value" id="uptime-val">00:00:00</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">BUFFER STATE:</span>
+                            <span class="spec-value" id="buffer-val">STABLE</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Calibration Data -->
+            <section class="panel calibration-panel">
+                <h2 class="panel-title">SENSOR RAW TELEMETRY (PPG STREAM)</h2>
+                <div class="calibration-grid">
+                    <div class="calibration-item">
+                        <span class="calibration-label">RED LED STRENGTH:</span>
+                        <span class="calibration-value" id="red-val">--</span>
+                    </div>
+                    <div class="calibration-item">
+                        <span class="calibration-label">IR LED STRENGTH:</span>
+                        <span class="calibration-value" id="ir-val">--</span>
+                    </div>
+                    <div class="calibration-item">
+                        <span class="calibration-label">SAMPLE COUNT:</span>
+                        <span class="calibration-value" id="count-val">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Export Section -->
+            <section class="panel export-panel">
+                <h2 class="panel-title">DATA EXPORT</h2>
+                <div class="export-buttons">
+                    <button id="export-csv" class="export-btn">EXPORT CSV</button>
+                    <button id="export-json" class="export-btn">EXPORT JSON</button>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Side: 3D Model Area -->
+        <main class="model-area">
+            <!-- Status Indicator -->
+            <div class="status-indicator" id="status-badge">
+                <span class="status-text">LINK STATUS:</span>
+                <span class="status-value" id="status-val">STANDBY</span>
+                <span class="pulse-icon"></span>
+            </div>
+
+            <!-- Port Info Display -->
+            <div class="port-info" id="port-info" style="display: none;">
+                <span class="port-label">PORT:</span>
+                <span class="port-name" id="port-name">--</span>
+            </div>
+
+            <!-- Button Group -->
+            <div class="button-group">
+                <button id="connect-btn" class="connect-btn">
+                    <span>ESTABLISH CONNECTION</span>
+                </button>
+                <button id="disconnect-btn" class="disconnect-btn" style="display: none;">
+                    <span>DISCONNECT</span>
+                </button>
+                <button id="mock-btn" class="mock-btn">
+                    <span>MOCK MODE</span>
+                </button>
+            </div>
+
+            <!-- Scenario Selector (Mock Mode) -->
+            <div class="scenario-selector" id="scenario-selector" style="display: none;">
+                <label class="scenario-label">SCENARIO:</label>
+                <select id="scenario-select" class="scenario-select">
+                    <option value="healthy">HEALTHY</option>
+                    <option value="low-o2">LOW O2 (CRITICAL)</option>
+                    <option value="fever">HIGH TEMP (FEVER)</option>
+                    <option value="abnormal">ABNORMAL (ALL)</option>
+                </select>
+            </div>
+
+            <!-- Model Annotations (positioned via CSS) -->
+            <div class="annotation" id="anno-health" style="top: 22%; right: 6%;">
+                <span class="anno-text">MAX30102<br>HEALTH MODULE</span>
+                <span class="anno-line right"></span>
+            </div>
+            <div class="annotation" id="anno-motion" style="top: 42%; left: 4%;">
+                <span class="anno-line"></span>
+                <span class="anno-text">MPU-6050<br>MOTION ENGINE</span>
+            </div>
+            <div class="annotation" id="anno-logic" style="top: 62%; left: 4%;">
+                <span class="anno-line"></span>
+                <span class="anno-text">ESP8266<br>LOGIC FOUNDATION</span>
+            </div>
+            <div class="annotation" id="anno-usbc" style="bottom: 10%; right: 6%;">
+                <span class="anno-text">USB-C<br>DATA UPLINK</span>
+                <span class="anno-line right"></span>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
