@@ -120,36 +120,30 @@ MAX30102 + MPU-6050
 
 ## 4. Improvements
 
-Ordered by impact. Items marked with ✅ are prerequisites for reliable readings.
-
-### High Impact — Do First
-
-**1. Replace raw Red/IR ratio with proper AC/DC SpO₂ method** ✅
+**1. Replace raw Red/IR ratio with proper AC/DC SpO₂ method** 
 - Extract DC component using a moving average over the signal.
 - AC = signal − DC (the pulsatile component).
 - Compute R = (AC_red / DC_red) / (AC_ir / DC_ir).
 - Apply calibrated formula: SpO₂ = 104 − 17 × R (or fit your own A − B×R).
 - This single change will drastically improve SpO₂ stability and accuracy.
 
-**2. Add signal filtering** ✅
+**2. Add signal filtering** 
 - Apply a low-pass filter to Red and IR channels.
 - Use a moving average window of 8–16 samples.
 - Optionally add a median filter to reject single-sample spikes.
 - Removes noise and jitter from the PPG waveform.
 
-**3. Motion rejection using MPU-6050** ✅
+**3. Motion rejection using MPU-6050** 
 - Compute acceleration magnitude: √(ax² + ay² + az²).
 - If it deviates significantly from 1g, the wrist is moving.
 - During motion: skip beat detection and SpO₂ calculation, hold last-known-good values.
 - Eliminates false BPM readings caused by wrist movement.
 
-**4. Improve mechanical sensor mount** ✅
+**4. Improve mechanical sensor mount** 
 - Block ambient light leakage around the MAX30102 optical window.
 - Add a raised ring or gasket to ensure consistent skin pressure.
 - Use an opaque enclosure — any light leak corrupts PPG data.
 - Bad mechanics = bad data, regardless of software quality.
-
-### Medium Impact
 
 **5. Increase sensor hardware averaging**
 - Set MAX30102 sample averaging to 8 or 16 (currently 4).
@@ -167,8 +161,6 @@ Ordered by impact. Items marked with ✅ are prerequisites for reliable readings
 **8. Filter accelerometer data**
 - Low-pass filter accelerometer values before computing roll/pitch.
 - Reduces orientation jitter.
-
-### Advanced
 
 **9. Complementary or Kalman filter for orientation**
 - Fuse accelerometer + gyroscope data for smooth, drift-free orientation tracking.
