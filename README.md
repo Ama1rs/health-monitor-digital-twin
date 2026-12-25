@@ -91,6 +91,22 @@ MAX30102 + MPU-6050
 | `src/device_geometry.js` | Procedural 3D smartwatch model |
 | `index.html` | UI layout and panels |
 | `style.css` | Dark terminal-style theme, responsive layout |
+| `screenshots/` | UI captures shown below |
+
+---
+
+## Screenshots
+
+Captured in **mock mode** (no hardware connected) at 1440×900, 2× DPI. Click any preview for the full-resolution image.
+
+| State | Preview |
+| :--- | :--- |
+| **Standby** — assembled 3D device, awaiting data | [<img src="./screenshots/01-standby-assembled.png" alt="Standby view with assembled 3D device" width="420" />](./screenshots/01-standby-assembled.png) |
+| **Mock mode — healthy** — live telemetry at ~98% SpO₂ | [<img src="./screenshots/02-mock-healthy.png" alt="Mock mode healthy telemetry" width="420" />](./screenshots/02-mock-healthy.png) |
+| **Exploded view** — scroll-driven separation of sensor layers | [<img src="./screenshots/03-exploded-view.png" alt="Exploded 3D view" width="420" />](./screenshots/03-exploded-view.png) |
+| **Critical SpO₂** — low-O₂ alert (red vitals + sensor lens) | [<img src="./screenshots/04-critical-low-o2.png" alt="Critical low SpO2 alert" width="420" />](./screenshots/04-critical-low-o2.png) |
+| **High temp (fever)** — elevated temperature scenario | [<img src="./screenshots/05-high-temp-fever.png" alt="High temperature fever scenario" width="420" />](./screenshots/05-high-temp-fever.png) |
+| **Abnormal (all)** — combined critical alert state | [<img src="./screenshots/06-abnormal-alerts.png" alt="Abnormal all-alerts state" width="420" />](./screenshots/06-abnormal-alerts.png) |
 
 ---
 
